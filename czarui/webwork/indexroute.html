@@ -1,0 +1,245 @@
+<!DOCTYPE HTML>
+<html lang ="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lawn Czar </title>
+<style type="text/css">
+html { height: 100% }
+body { height: 100%; margin: 0; padding: 0; overflow:hidden; }
+#map_canvas { height:100%; width:100%; z-index: 1; }
+form.zipform
+{
+position:absolute;
+top:0px;
+left:0px;
+width:350px;
+height:200px;
+font-family: Tahoma, Geneva, sans-serif;
+font-size: 14px;
+font-style: italic;
+line-height: 24px;
+font-weight: bold;
+color:#fff;
+text-decoration: none;
+padding:10px;
+z-index:12;
+}
+
+form.zipform input[type="button"]:hover
+{
+background:#fff;
+color:#CCF600;
+}
+form.zipform input[type="button"]:focus
+{
+border: 1px solid #09C;
+}
+form.zipform input[type="button"]
+{
+font-weight: bold;
+font-size: 16px;
+width:100px;
+position:absolute;
+right:3.5em;
+bottom:2em;
+background:#CCF600;
+color:#fff;
+font-family: Tahoma, Geneva, sans-serif;
+height:40px;
+-webkit-border-radius: 15px;
+-moz-border-radius: 15px;
+border-radius: 15px;
+border: 1px solid #09C;
+}
+form.zipform input[type="text"]
+{
+font-size: 24px;
+}
+form.zipform input
+{
+height: 25px;
+display:block;
+border: 1px solid #09C;
+width:300px;
+height:40px;
+-webkit-border-radius: 5px;
+-moz-border-radius: 5px;
+border-radius: 5px;
+-webkit-box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+-moz-box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+}
+div.zipdiv
+{
+background-color:#FF7400;
+position:absolute;
+top:0px;
+left: 0px;
+width:20em;
+height:200px;
+margin-top:75px;
+z-index:10;
+display:block;
+border: 1px solid #09C;
+border: inset 1px solid #09C;
+-webkit-box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+-moz-box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+-webkit-border-radius: 5px;
+-moz-border-radius: 5px;
+border-radius: 5px;
+}
+div.lucidlay
+{
+position:absolute;
+top:0px;
+left:0px;
+margin:0px;
+padding:0px;
+z-index:6;
+height:100%;
+width:100%;
+display:block;
+background-color:black;
+opacity: .7;
+overflow: hidden;
+}
+div.ctrcvs{
+position:absolute;
+left:0px;
+top:0px;
+padding:0px;
+z-index:5;
+margin:0;
+height: 100%;
+width:100%;
+border:2px solid #FF7400;
+}
+.cvscss{
+margin:0px;
+padding:0px;
+}
+div.itinerary
+{
+display:none;
+}
+button.btnroute
+{
+display:none;
+}
+</style>
+<script type="text/javascript" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body>
+<div class="lucidlay" id="lucidlay"></div>
+<div class ="zipdiv" id="zipdiv">
+
+<form class="zipform" id="zipform">
+<h1>Lawn Czar</h1>
+Enter your Zip Code to get Started! <input id="zipput" type="text" name="zipcode" value="91977">
+<input id="zipbutton" type="button" name ="submitzip" value="Lawn Czar">
+</form>
+</div>
+    <div id="map_canvas" style="width:100%; height:100%"></div>
+	<div  class = "ctrcvs" id="ctrcvs">
+	<button id="button">GET POINTS</button>
+	</div>
+	<div class ="itinerary" id ="itinerary"><button id="btnroute">Route</button></div>
+	<script type="text/Javascript">
+window.addEventListener('load', initialize, false);
+//////intialize javascript////////////////////////////
+var urzip = "";
+var czarmap;
+var routeLine;
+var routePoints = [];
+
+function initialize() {
+    ////get doms///////////////////////
+    document.getElementById("map_canvas").style.height = screen.height + "px";
+    document.getElementById("button").addEventListener("click", hr_pins, false);
+    document.getElementById("zipbutton").addEventListener("click", zip_encoder, false);
+  
+    //////////////////CZAR MAP/////////////////////////////////////////
+    czarmap = L.map('map_canvas').setView([32.7153, -117.1564], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(czarmap);
+
+	///route line and line options////////////////////////////////////
+    routeLine = L.polyline([], {color: 'black', weight: 3}).addTo(czarmap);
+		
+    ///////////////Take zipcode from form and moves map////            
+
+    function zip_encoder() {
+        var zipdiv = document.getElementById("zipdiv");
+        var lucidlay = document.getElementById("lucidlay");
+        lucidlay.style.display = "none";
+        zipdiv.style.display = "none";
+
+        urzip = document.getElementById("zipput").value;
+
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(urzip)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.length > 0) {
+                var lat = parseFloat(data[0].lat);
+                var lon = parseFloat(data[0].lon);
+                czarmap.setView([lat, lon], 14);
+            } else {
+                alert('Geocoding failed');
+            }
+        });
+
+    }
+
+    ////////////////Place encode coord on map when buttons pushed////////////////////////////    
+function hr_pins() {
+        var zipbtn = document.getElementById("ctrcvs");
+        zipbtn.style.display = "none";	
+    
+        var reqCall = new XMLHttpRequest();
+        reqCall.open("GET", "scripts/lawnczar_marker_data.php", true);
+        reqCall.setRequestHeader("Content-Type", "application/json");
+        reqCall.onreadystatechange = function() {
+            if (reqCall.readyState == 4 && reqCall.status == 200) {
+                var data = JSON.parse(reqCall.responseText);
+                /* Note: In a real app we would use recursion or Promise.all to handle multiple async calls nicely. 
+                   For this mockup cleanup, we'll just iterate and hope for the best, 
+                   though bulk geocoding is discouraged by Nominatim. */
+                data.forEach(function(obj) {
+                    var pinpoint = obj.address + " " + obj.city + ", " + obj.state + " " + obj.zip;
+                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(pinpoint)}`)
+                    .then(res => res.json())
+                    .then(results => {
+                        if (results && results.length > 0) {
+                            var lat = parseFloat(results[0].lat);
+                            var lon = parseFloat(results[0].lon);
+                            var marker = L.marker([lat, lon]).addTo(czarmap);
+                            marker.bindPopup(results[0].display_name); // simplistic
+                            
+                            marker.on('click', function() {
+                                makeRoute([lat, lon]);
+                            });
+                        }
+                    });
+                });
+            }
+        }
+        reqCall.send(null);
+}
+
+function makeRoute(latlng){
+    routePoints.push(latlng);
+    routeLine.setLatLngs(routePoints);
+    alert("Added point: " + latlng);
+}						
+		
+		function findWay(map, location) {
+         // Mockup function stub
+        }
+    }
+</script>
+</body>
+</html>
