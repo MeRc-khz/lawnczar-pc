@@ -13,18 +13,22 @@ export class Navbar extends LawnCzarComponent {
 
   html() {
     return `
-      <nav class="bg-gray-800 text-white p-4 flex justify-between items-center shadow-lg">
+      <nav class="mx-4 mt-4 bg-gray-900/90 backdrop-blur-md text-white px-6 py-3 flex justify-between items-center shadow-2xl rounded-2xl border border-white/10">
         <div class="flex items-center gap-2">
-          <span class="font-bold text-xl tracking-tight">Lawn Czar</span>
+          <span class="font-black text-xl tracking-tighter uppercase italic">Lawn Czar</span>
+          <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse ml-2"></div>
         </div>
         <div class="flex items-center gap-4">
           ${this.user ? `
-            <span class="hidden md:inline text-sm text-gray-300">${this.user.email}</span>
-            <button id="logout-btn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm font-medium transition-colors">
+            <div class="flex flex-col items-end mr-2">
+              <span class="hidden md:inline text-[10px] text-gray-400 font-bold uppercase tracking-widest">Operator</span>
+              <span class="hidden md:inline text-xs text-blue-400 font-medium">${this.user.email}</span>
+            </div>
+            <button id="logout-btn" class="bg-red-500/20 hover:bg-red-500 text-red-500 hover:text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border border-red-500/50 hover:border-red-500">
               Logout
             </button>
           ` : `
-            <button id="login-btn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm font-medium transition-colors">
+            <button id="login-btn" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-blue-600/20">
               Login
             </button>
           `}

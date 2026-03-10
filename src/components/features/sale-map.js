@@ -23,8 +23,14 @@ export class SaleMap extends LawnCzarComponent {
   initMap() {
     const mapContainer = this.$('#map');
     if (mapContainer) {
-      // Default to LA area or similar
-      mapService.init(mapContainer, [34.0522, -118.2437], 10);
+      // Initialize map
+      const map = mapService.init(mapContainer, [34.0522, -118.2437], 10);
+      
+      // Use ResizeObserver for more robust dimension detection
+      const observer = new ResizeObserver(() => {
+        if (map) map.invalidateSize();
+      });
+      observer.observe(mapContainer);
     }
   }
 
@@ -45,15 +51,13 @@ export class SaleMap extends LawnCzarComponent {
 
   html() {
     return `
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
       <style>
-        @import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
-        :host { display: block; }
-        .leaflet-container { height: 100%; width: 100%; border-radius: 0.5rem; }
+        :host { display: block; height: 100%; width: 100%; }
+        #map { background: #f8fafc; height: 100%; width: 100%; }
+        .leaflet-container { height: 100%; width: 100%; }
       </style>
-      <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h2 class="text-lg font-semibold mb-3 text-gray-800">Yard Sale Map</h2>
-        <div id="map" class="h-[500px] w-full rounded-lg bg-gray-50 border border-gray-200 z-0"></div>
-      </div>
+      <div id="map" class="z-0"></div>
     `;
   }
 }

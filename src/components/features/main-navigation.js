@@ -3,7 +3,7 @@ import { LawnCzarComponent } from '../base-component.js';
 export class MainNavigation extends LawnCzarComponent {
   html() {
     return `
-      <div class="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 flex flex-row md:flex-col gap-2 overflow-x-auto">
+      <div class="bg-white p-2 rounded-2xl shadow-lg border border-gray-100 flex flex-row md:flex-col gap-2 overflow-x-auto h-full">
         <button class="flex-1 flex flex-col items-center justify-center p-3 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all group min-w-[80px]">
           <svg class="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span class="text-[10px] font-bold uppercase tracking-wider">Map</span>
