@@ -1,151 +1,25 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="en">
-<!--begin of the head sextion -->
-
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width" />
-	<title>Lawn Czar</title>
-	<link rel="stylesheet" title="lawnczar styles" href="css/lawn.css" media="screen">
-	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-	<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
-	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-	<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
-	<script type="text/javascript" src="js/dialui.js"></script>
-	<script type="text/javascript" src="js/gmap.js"></script>
-	<script type="text/javascript" src="js/mymain.js"></script>
-	<script type="text/javascript" src="js/reg.js"></script>
-    <script>
-        // Check auth on load
-        window.addEventListener('load', function() {
-            fetch('/auth/me')
-                .then(response => response.text())
-                .then(data => {
-                    if (data === "members_ok") {
-                        // User is logged in
-                        // Try to get username from cookie since /me doesn't return it yet, 
-                        // or just rely on the UI state updates.
-                        // For exact parity with PHP echoing $us:
-                        const cookies = document.cookie.split('; ').reduce((prev, current) => {
-                            const [name, ...value] = current.split('=');
-                            prev[name] = value.join('=');
-                            return prev;
-                        }, {});
-                        
-                        if (cookies.user) {
-                             // Decode URI component just in case
-                            document.querySelector('#message').innerText = decodeURIComponent(cookies.user);
-                        }
-                        
-                        // Also trigger UI state for logged in user if needed
-                        // (The PHP version just filled the span, the JS handled the rest likely?)
-                        // Actually reg.js login() hides signlog/logreg and shows dialui. 
-                        // If we are already logged in on refresh, we might want to trigger that state.
-                         document.querySelector('#lucidlay').style.display = "none";
-                         document.querySelector('#signlog').style.display = "none";
-                         document.querySelector('#showdial').style.display = "block";
-                         document.querySelector('#itinerary').style.display = "block";
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawn Czar - Modernized Estate Management</title>
+    <meta name="description" content="A modernized estate sale management and routing application.">
+    
+    <!-- Favicon (placeholder) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
 
-                    } else {
-                        // Not logged in, default state is fine
-                    }
-                })
-                .catch(err => console.log('Auth check failed', err));
-        });
-    </script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="/src/styles/tailwind.css">
+    
+    <!-- Leaflet CSS (Load early to prevent layout shift) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 </head>
-<!-- begin of the body section -->
+<body class="bg-slate-50 antialiased">
+    <!-- App Container -->
+    <div id="app"></div>
 
-<body>
-	<!-- ///////////////////////dimmed over lay for transitional content/////////////////// -->
-	<div class="lucidlay" id="lucidlay"></div>
-	<!--////////////////////////////////////////////////////////////////////////////-->
-
-	<!-- //////////////////////////////////zip div and zip entry code form ///////////////////////////////-->
-	<div class="zipdiv" id="zipdiv">
-
-		<form class="zipform" id="zipform">
-
-			<h1>Lawn Czar</h1><span id="message"></span>
-			<label for="zipput">Enter your Zip Code to get Started!</label>
-			<input id="zipput" type="text" name="zipcode" value="91977">
-			<!--create dynamic event listener for these buttons-->
-			<input id="zipbutton" type="button" name="submitzip" value="Lawn Czar">
-		</form>
-	</div>
-	<!--///////////////////////////////////////////////////////////////////////////////////////////////-->
-
-	<!--/////////////////////login form and forgotten password and registration links//////////////// -->
-	<div id="signlog" class="signlog">
-		<p>Lawn Czar login</p>
-		<form name="lawnczar login" id="signin" class="zipform" onsubmit="return false;">
-			<label for="lemail">E-mail: </label>
-			<input id="lemail" type="text" onkeyup="restrict('email')">
-			<label for="lpassword">Password: </label>
-			<input id="lpassword" type="password">
-			<button type="button" id="loginbtn" onclick="login()">Login</button>
-			<span id="stats"></span>
-			<div>
-				<a href="#" onclick="return false" onmousedown="toggleVisibility('logreg','signlog')">Create An Account</a>
-				<a href="#" onclick="return false" onmousedown="toggleVisibility('signlog', 'logreg')">Forgot Password</a>
-			</div>
-		</form>
-	</div>
-	<!--//////////////////////////////////////////////////////////////////////////////////////////////////-->
-
-	<!-- //////////////////////////registeration form and div ///////////////////////////////////////////-->
-	<div id="logreg" class="logreg">
-		<p>Sign Up for a new account</p>
-		<form name="lawn signup" id="signform" class="zipform" onsubmit="return false;">
-			<label for="uname"> Username: </label>
-			<input id="uname" type="text" onblur="checkuser()" onkeyup="restrict('uname')" maxlength="16">
-			<span id="ustatus"></span>
-			<label for="email">Email Address: </label>
-			<input id="email" type="text" onfocus="emptyspan('status')" onkeyup="restrict('email')" maxlength="88">
-			<label for="pass1">Create Password:</label>
-			<input id="pass1" type="password" onfocus="emptyspan('status')" maxlength="16">
-			<label for="pass2">Confirm Password:</label>
-			<input id="pass2" type="password" onfocus="emptyspan('status')" maxlength="16">
-
-			<!-- terms and conditions link instead of open terms this should go to the popuP() handler div -->
-			<div><a href="#" onclick="return false" onmousedown="openterms()">View the Terms of use</a></div>
-
-			<!--///Terms and conditions div///-->
-			<div id="terms" style="display:none;">
-				<h3> Lawn Czar terms of use</h3>
-				<p>dont lie</p>
-				<p>dont cheat</p>
-				<p>dont steal</p>
-			</div>
-			<br />
-			<!-- button to send registration-->
-			<button type="button" id="createbtn" onclick="signup()">Create MyAccount</button>
-			<!--status and echo messages span -->
-			<span id="status"></span>
-		</form>
-	</div>
-	<!--///////////////////////////////////////////////////////////////////////////////////////-->
-
-
-
-	<!--/////////////////////////////the canvas tag for Dial navigation /////////////////////////////////////-->
-	<canvas id="canvas" width="1440" height="880">!supported</canvas>
-	<!--///////////////////////////////////////////////////////////////////////////////////////////////-->
-
-	<!--///////////////////////////// map div for rendering canvas////////////////////////////////////////// -->
-	<div id="map_canvas" style="width:100%; height:100%"></div>
-	<!--///////////////////////////////////////////////////////////////////////////////////////////////////-->
-
-	<!-- Get Points button and div (to be removed)<div class="ctrcvs" id="ctrcvs"><button id="button">GET POINTS</button></div> -->
-
-	<!-- the make route button and div (to be removed) -->
-	<div class="itinerary" id="itinerary">
-		<button type="button" id="showdial">Show Menu</button>
-	</div>
-
-	<!-- end tags -->
+    <!-- Entry Point -->
+    <script type="module" src="/src/app.js"></script>
 </body>
-
 </html>
