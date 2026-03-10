@@ -50,9 +50,12 @@ node init_db.js
 ## Key Files and Directories
 
 ### Root Directory
-- `index.php` / `index.html`: Main application entry points.
-- `Dockerfile`: Configures PHP 7.4-Apache environment.
+- `index.html`: Main modernized application entry point.
+- `Dockerfile`: Configures PHP 7.4-Apache environment (Legacy support).
 - `docker-compose.yml`: Orchestrates the web and database services.
+- `src/`: Modern application source code (ESM, components, services).
+- `server/`: Modernized Node.js/Express backend.
+- `legacy/`: Archived legacy files, experimental UIs, and original assets.
 
 ### `server/` (Node.js Backend)
 - `app.js`: Main Express application setup.
@@ -60,16 +63,18 @@ node init_db.js
 - `routes/auth.js`: Authentication routes (Signup, Login, Logout, Session check).
 - `init_db.js`: Script to initialize required database tables.
 
-### `js/` (Frontend Logic)
-- `mymain.js`: Core application logic and utility functions.
-- `gmap.js`: Leaflet map initialization and markers.
-- `dialui.js`: Canvas-based UI navigation logic.
-- `reg.js`: Registration and login frontend handling.
+### `legacy/` (Legacy Components)
+- `js/`: Legacy frontend logic (dialui.js, gmap.js, etc.).
+- `css/`: Legacy CSS files (lawn.css).
+- `czarui/`: Experimental UI variations.
+- `icongrafx/` & `images/`: Original application assets and icons.
+- `assets/`: Root-level legacy PNG assets.
+- `lcui2.html`: Original main interface.
 
-### `scripts/` (PHP Backend)
-- `connect_db.php`: PHP database connection script.
-- `czmap_data.php`: Fetches location data for markers.
-- `logreg.php`: Legacy PHP login handling (using MD5).
+### `src/` (Modern Component Library)
+- `app.js`: Application entry point and layout.
+- `components/`: Custom Web Components for UI and features.
+- `services/`: Core application services (Auth, Map, Store).
 
 ---
 
