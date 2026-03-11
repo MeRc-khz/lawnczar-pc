@@ -9,6 +9,11 @@
 ### Session 2026-03-10
 - Q: Should the "Add" button and pin placement capability be restricted to logged-in users only? → A: Authenticated users only (Operator role).
 - Q: When should the new pin be persisted to the database? → A: Delayed: Only save to the database after the user clicks "Save" in the form overlay.
+- Q: Which backend storage should be used for the new pins? → A: Firebase Firestore.
+- Q: Should the app perform reverse geocoding for dropped pins? → A: No, capture Latitude and Longitude only.
+- Q: Should pins have customizable visuals during creation? → A: Yes, users MUST be able to choose both an icon and a color from a preset list.
+- Q: How to handle concurrent additions at the same location? → A: Allow both; collisions are rare and Firestore handles simultaneous writes.
+- Q: Should the pin be draggable before saving? → A: Yes, allow fine-tuning of the location after the initial drop but before the form is saved.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -51,15 +56,21 @@ As an **authenticated operator**, I want to be able to exit 'Add Mode' or cancel
 - **FR-002**: The 'Add' button in the sidebar MUST toggle the 'Add Mode' state and MUST only be accessible to authenticated users.
 - **FR-003**: In 'Add Mode', the first click on the map MUST capture the coordinates (Latitude and Longitude) and trigger the data entry form.
 - **FR-004**: The data entry form MUST be presented as an overlay (modal) that dims the background.
-- **FR-005**: The form MUST include fields for 'Title' (Required) and 'Description' (Optional).
-- **FR-006**: Saving the form MUST persist the new location to the backend store/database only after a successful form submission.
+- **FR-005**: The form MUST include fields for 'Title' (Required), 'Description' (Optional), 'Icon' (Required, preset selection), and 'Color' (Required, preset selection).
+- **FR-006**: Saving the form MUST persist the new location to Firebase Firestore only after a successful form submission.
 - **FR-007**: System MUST automatically exit 'Add Mode' after a pin is successfully saved or canceled.
 - **FR-008**: UI components MUST be implemented as Native Web Components (extending `LawnCzarComponent`).
+- **FR-009**: While the data entry form is open, the temporary marker MUST be draggable on the map to allow precise coordinate adjustment.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Sale Location**: Represents the geographic point and metadata for a sale.
-  - Attributes: ID, Latitude, Longitude, Title, Description, Timestamp.
+  - Attributes: ID, Latitude, Longitude, Title, Description, Icon, Color, Timestamp (Address is explicitly out of scope for this iteration).
+
+## Edge Cases & Error Handling
+
+- **EC-001**: Concurrent additions at the same or near-identical coordinates are permitted; the system will display all saved pins.
+- **EC-002**: If the Firestore connection is lost during save, the system SHOULD retry once and then notify the user with an error message.
 
 ## Success Criteria *(mandatory)*
 

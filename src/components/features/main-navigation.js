@@ -1,6 +1,21 @@
 import { LawnCzarComponent } from '../base-component.js';
+import { authService } from '../../services/auth.js';
+import '../ui/add-toggle.js';
 
 export class MainNavigation extends LawnCzarComponent {
+  constructor() {
+    super();
+    this.user = authService.getCurrentUser();
+    this.unsubscribe = authService.onAuthStateChanged(user => {
+      this.user = user;
+      this.render();
+    });
+  }
+
+  disconnectedCallback() {
+    if (this.unsubscribe) this.unsubscribe();
+  }
+
   html() {
     return `
       <div class="bg-white p-2 rounded-2xl shadow-lg border border-gray-100 flex flex-row md:flex-col gap-2 overflow-x-auto h-full">
@@ -14,10 +29,7 @@ export class MainNavigation extends LawnCzarComponent {
           <span class="text-[10px] font-bold uppercase tracking-wider">Routes</span>
         </button>
 
-        <button class="flex-1 flex flex-col items-center justify-center p-3 rounded-xl hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-all group min-w-[80px]">
-          <svg class="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-          <span class="text-[10px] font-bold uppercase tracking-wider">Add</span>
-        </button>
+        ${this.user ? '<add-toggle></add-toggle>' : ''}
 
         <div class="hidden md:block border-t border-gray-100 my-1"></div>
 

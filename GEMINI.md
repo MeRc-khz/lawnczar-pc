@@ -99,6 +99,7 @@ Leaflet is used for all mapping functionalities. Avoid introducing other mapping
 ## Active Technologies
 - JavaScript (ESM), Node.js (v20+ for migration tools) + Firebase SDK (v10+), Tailwind CSS (v4) (001-modernize-firebase-migration)
 - Firebase Firestore (NoSQL), Firebase Authentication (001-modernize-firebase-migration)
+- JavaScript (ESM / Node.js v20+) + Firebase SDK v10+, Leaflet, Tailwind CSS v4 (002-add-map-pin)
 
 ## Recent Changes
 - 001-modernize-firebase-migration: Added JavaScript (ESM), Node.js (v20+ for migration tools) + Firebase SDK (v10+), Tailwind CSS (v4)

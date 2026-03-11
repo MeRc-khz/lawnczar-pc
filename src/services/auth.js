@@ -1,6 +1,7 @@
 import { auth } from './firebase.js';
 import { 
   signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword,
   signOut, 
   onAuthStateChanged 
 } from "firebase/auth";
@@ -31,6 +32,18 @@ class AuthService {
       return this.#user;
     } catch (error) {
       console.error("Login failed:", error);
+      throw error;
+    }
+  }
+
+  async signup(email, password) {
+    if (!auth) throw new Error("Firebase Auth not initialized");
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      this.#user = userCredential.user;
+      return this.#user;
+    } catch (error) {
+      console.error("Signup failed:", error);
       throw error;
     }
   }

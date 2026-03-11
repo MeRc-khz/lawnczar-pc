@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.git/
+Dockerfile*
+.dockerignore
+*.log*
+.env*
+coverage/
+.firebase/
+test-results/
+playwright-report/

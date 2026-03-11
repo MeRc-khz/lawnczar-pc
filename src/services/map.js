@@ -14,6 +14,8 @@ class MapService {
   static instance = null;
   #map = null;
   #markers = [];
+  #tempMarker = null;
+  #isAddMode = false;
 
   constructor() {
     if (MapService.instance) {
@@ -33,6 +35,17 @@ class MapService {
       attribution: '© OpenStreetMap contributors'
     }).addTo(this.#map);
     
+    // Setup click listener for Add Mode
+    this.#map.on('click', (e) => {
+      if (this.#isAddMode) {
+        window.dispatchEvent(new CustomEvent('map-click', { 
+          detail: e.latlng,
+          bubbles: true,
+          composed: true
+        }));
+      }
+    });
+
     // Crucial: Call invalidateSize after a short delay to ensure the container 
     // dimensions are correctly recognized in the Shadow DOM.
     setTimeout(() => {
@@ -40,6 +53,41 @@ class MapService {
     }, 200);
 
     return this.#map;
+  }
+
+  toggleAddMode(enabled) {
+    this.#isAddMode = enabled;
+    if (this.#map) {
+      this.#map.getContainer().style.cursor = enabled ? 'crosshair' : '';
+    }
+    if (!enabled) {
+      this.removeTemporaryMarker();
+    }
+  }
+
+  setTemporaryMarker(latlng, options = {}) {
+    if (!this.#map) return null;
+
+    if (this.#tempMarker) {
+      this.#tempMarker.setLatLng(latlng);
+    } else {
+      this.#tempMarker = L.marker(latlng, {
+        draggable: options.draggable || false
+      }).addTo(this.#map);
+
+      this.#tempMarker.on('dragend', (e) => {
+        window.dispatchEvent(new CustomEvent('marker-drag-end', { detail: e.target.getLatLng() }));
+      });
+    }
+
+    return this.#tempMarker;
+  }
+
+  removeTemporaryMarker() {
+    if (this.#tempMarker) {
+      this.#tempMarker.remove();
+      this.#tempMarker = null;
+    }
   }
 
   addMarker(location) {

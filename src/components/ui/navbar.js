@@ -38,6 +38,13 @@ export class Navbar extends LawnCzarComponent {
   }
 
   afterRender() {
+    const loginBtn = this.$('#login-btn');
+    if (loginBtn) {
+      loginBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('show-auth', { detail: { mode: 'login' } }));
+      });
+    }
+
     const logoutBtn = this.$('#logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => authService.logout());

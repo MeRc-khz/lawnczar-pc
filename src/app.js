@@ -2,6 +2,8 @@ import './components/ui/navbar.js';
 import './components/features/sale-map.js';
 import './components/features/sale-list.js';
 import './components/features/main-navigation.js';
+import './components/features/sale-form.js';
+import './components/features/auth-overlay.js';
 
 function initApp() {
   const appTemplate = `
@@ -10,10 +12,16 @@ function initApp() {
       <div class="absolute inset-0 z-0">
         <lc-sale-map class="w-full h-full"></lc-sale-map>
       </div>
-      
+
+      <!-- Sale Form Overlay (Hidden by default) -->
+      <sale-form></sale-form>
+
+      <!-- Auth Overlay (Hidden by default) -->
+      <auth-overlay></auth-overlay>
+
       <!-- Overlay UI Layer -->
       <div class="relative z-10 pointer-events-none w-full h-full flex flex-col">
-        <!-- Top Navbar Overlay -->
+...
         <header class="pointer-events-auto">
           <lc-navbar></lc-navbar>
         </header>
